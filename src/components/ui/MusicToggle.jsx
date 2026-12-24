@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAudio } from '../../context/AudioContext';
 
 export default function MusicToggle() {
-  const { isPlaying, toggle, currentTrack, next, analyser, volume, setVolume } = useAudio();
+  const { isPlaying, toggle, currentTrack, trackIndex, trackCount, next, analyser, volume, setVolume } = useAudio();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const canvas = useRef(null);
@@ -50,8 +50,8 @@ export default function MusicToggle() {
       </button>
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="音乐设置">⌄</button>
       {open && <div className="mixer">
-        <p>A1　/　背景音乐</p>
-        <strong>{isPlaying ? currentTrack.title : '背景音乐已暂停'}</strong>
+        <p>A1　/　背景音乐　{trackIndex + 1} / {trackCount}</p>
+        <strong aria-live="polite">{currentTrack.title}</strong>
         <div>
           <button onClick={toggle}>{isPlaying ? '暂停' : '播放'}</button>
           <button onClick={next}>下一首 ⏭</button>
