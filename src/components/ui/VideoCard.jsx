@@ -1,13 +1,14 @@
+import Bookmark from './Bookmark';
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { getDirectVideoUrl, detectVideoPlatform } from '../../utils/videoPlatform';
 
 const categoryMeta = {
-  corporate:   { label: '企业宣传', bg: 'bg-electric-teal-500/80', accent: '#10B981', hover: 'hover:border-electric-teal-500/30' },
-  'short-video': { label: '短视频',  bg: 'bg-amber-500/80',          accent: '#F59E0B', hover: 'hover:border-amber-500/30' },
-  'course-production': { label: '课程制作', bg: 'bg-indigo-500/80', accent: '#6366F1', hover: 'hover:border-indigo-500/30' },
+  corporate:   { label: '企业宣传', bg: 'bg-black/75', accent: '#ED622B', hover: 'hover:border-vivid-purple-500/60' },
+  'short-video': { label: '短视频',  bg: 'bg-black/75', accent: '#ED622B', hover: 'hover:border-vivid-purple-500/60' },
+  'course-production': { label: '课程制作', bg: 'bg-black/75', accent: '#ED622B', hover: 'hover:border-vivid-purple-500/60' },
 };
 
-export default function VideoCard({ title, category, thumbnailUrl, duration, tags, videoUrl, episodes, previewStart, previewEpisodeIndex, onClick, onEdit, onCaptureThumbnail }) {
+export default function VideoCard({ id, title, category, thumbnailUrl, duration, tags, videoUrl, episodes, previewStart, previewEpisodeIndex, onClick, onEdit, onCaptureThumbnail }) {
   const meta = categoryMeta[category] || categoryMeta.corporate;
 
   // Preview from selected episode (for collections) otherwise first episode or main video
@@ -58,13 +59,12 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
     }
   }, []);
 
+  const [failedCover, setFailedCover] = useState(null);
   const [hovering, setHovering] = useState(false);
   const [videoSrc, setVideoSrc] = useState(null);
   const [showIframe, setShowIframe] = useState(false);
   const [capturing, setCapturing] = useState(false);
-  const canvasRef = useRef(null);
   const [progress, setProgress] = useState(0);
-  const [videoDuration, setVideoDuration] = useState(0);
   const videoRef = useRef(null);
   const loadedRef = useRef(false);
   const scrubbingRef = useRef(false);
@@ -72,6 +72,7 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
   const iframeTimerRef = useRef(null);
 
   const handleMouseEnter = useCallback(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches || navigator.connection?.saveData) return;
     setHovering(true);
     if (useIframe) {
       iframeTimerRef.current = setTimeout(() => setShowIframe(true), 200);
@@ -103,6 +104,7 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
   }, [hovering, startTime]);
 
   const handleVideoError = useCallback(() => {
+    loadedRef.current = false;
     setVideoSrc(null);
   }, []);
 
@@ -111,11 +113,6 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
       clearTimeout(scrubTimerRef.current);
       clearTimeout(iframeTimerRef.current);
     };
-  }, []);
-
-  const handleMeta = useCallback(() => {
-    const v = videoRef.current;
-    if (v) setVideoDuration(v.duration || 0);
   }, []);
 
   const handleTime = useCallback(() => {
@@ -148,15 +145,16 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
   const showScrubbing = isShowingPreview && !useIframe;
 
   return (
-    <div className={`group relative w-full h-full text-left rounded-2xl overflow-hidden border border-gray-100 dark:border-cinema-surface bg-gray-50/80 dark:bg-cinema-dark/50 transition-all duration-300 hover:-translate-y-1 ${meta.hover}`}
+    <div className={`group work-frame relative w-full h-full text-left`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      <Bookmark id={id} title={title} compact />
       {/* Edit button */}
       {onEdit && (
         <button
           onClick={(e) => { e.stopPropagation(); onEdit(); }}
-          className="absolute top-2 right-2 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white/70 hover:text-white hover:bg-vivid-purple-500/80 opacity-0 group-hover:opacity-100 transition-all duration-200 backdrop-blur-sm"
+          className="absolute top-12 right-2 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white/70 hover:text-white hover:bg-vivid-purple-500/80 transition-all duration-200 backdrop-blur-sm"
           title="编辑作品"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -195,7 +193,7 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
               setCapturing(false);
             }
           }}
-          className="absolute top-10 right-2 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white/70 hover:text-white hover:bg-vivid-purple-500/80 transition-all duration-200 backdrop-blur-sm"
+          className="absolute top-24 right-2 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 text-white/70 hover:text-white hover:bg-vivid-purple-500/80 transition-all duration-200 backdrop-blur-sm"
           title="截取封面"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -206,7 +204,7 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
       )}
 
       <button
-        onClick={onClick}
+        onClick={() => { handleMouseLeave(); onClick(); }}
         className="w-full text-left flex flex-col h-full"
       >
       {/* Thumbnail / Video */}
@@ -214,22 +212,29 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
         className="relative aspect-video overflow-hidden bg-cinema-surface"
         onMouseMove={showScrubbing ? handleScrubMove : undefined}
       >
-        <img
+        {!thumbnailUrl || failedCover === thumbnailUrl ? (
+          <span className="cover-placeholder" aria-hidden="true">
+            <img src="/tan-ning.svg" alt="" width="48" height="30" />
+            <span>{title}</span>
+          </span>
+        ) : <img
           src={thumbnailUrl}
-          alt={title}
+          onError={() => setFailedCover(thumbnailUrl)}
+          alt=""
           loading="lazy"
           decoding="async"
           draggable={false}
           referrerPolicy="no-referrer"
-          crossOrigin="anonymous"
           className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-105 ${isShowingPreview ? 'opacity-0' : 'opacity-100'}`}
-        />
+        />}
 
         {/* B站 iframe (production) */}
         {useIframe && hovering && showIframe && (
           <>
             <iframe
               ref={iframeRef}
+              tabIndex={-1}
+              aria-hidden="true"
               src={embedUrl}
               className="absolute inset-0 w-full h-full border-0 pointer-events-none"
               allow="autoplay; encrypted-media; fullscreen"
@@ -251,7 +256,6 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
             muted
             playsInline
             preload="auto"
-            onLoadedMetadata={handleMeta}
             onCanPlay={handleCanPlay}
             onTimeUpdate={handleTime}
             onError={handleVideoError}
@@ -278,19 +282,9 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
           )}
         </span>
 
-        {/* 合集 badge */}
-        {episodes?.length > 0 && (
-          <span className="absolute top-8 left-2 text-xs text-white px-1.5 py-0.5 rounded z-10 bg-vivid-purple-500/80 flex items-center gap-0.5">
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-            </svg>
-            合集
-          </span>
-        )}
-
         {/* Category badge */}
         <span className={`absolute top-2 left-2 text-xs text-white px-2 py-0.5 rounded z-10 ${meta.bg}`}>
-          {meta.label}{tags?.[0] ? ` · ${tags[0]}` : ''}
+          {meta.label}
         </span>
 
         {/* Scrub progress bar (only for direct video) */}
@@ -305,13 +299,13 @@ export default function VideoCard({ title, category, thumbnailUrl, duration, tag
       </div>
 
       {/* Info */}
-      <div className="p-4 flex-1 flex flex-col">
+      <div className="work-caption">
         <h3 className="font-semibold text-gray-800 dark:text-cinema-text group-hover:text-vivid-purple-400 transition-colors">
           {title}
         </h3>
-        <div className="mt-auto pt-2 flex flex-wrap gap-1.5">
+        <div className="work-tags">
           {tags.map((tag) => (
-            <span key={tag} className="text-xs text-gray-500 dark:text-cinema-text-muted bg-gray-100 dark:bg-cinema-surface px-2 py-0.5 rounded-full">
+            <span key={tag} className="work-tag">
               {tag}
             </span>
           ))}

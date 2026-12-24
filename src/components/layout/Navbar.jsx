@@ -1,3 +1,4 @@
+import PageTimeline from './PageTimeline';
 import { useState, useEffect } from 'react';
 import siteConfig from '../../data/siteConfig.json';
 import useScrollSpy from '../../hooks/useScrollSpy';
@@ -16,6 +17,7 @@ export default function Navbar() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -27,25 +29,20 @@ export default function Navbar() {
 
   return (
     <>
-      <nav
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-          scrolled
-            ? 'bg-white/70 backdrop-blur-2xl border-b border-gray-200/50 dark:bg-cinema-dark/15 dark:border-white/[0.05]'
-            : 'bg-white/40 backdrop-blur-xl border-b border-transparent dark:bg-cinema-dark/5'
-        }`}
-      >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <nav className={scrolled ? "topbar topbar-solid" : "topbar"}>
+        <div className="nav-inner flex items-center justify-between">
           <button
             onClick={() => scrollTo('hero')}
-            className="text-xl font-bold tracking-tight text-vivid-purple-400 hover:text-vivid-purple-500 transition-colors"
+            className="wordmark"
           >
-            {siteConfig.siteName}
+            <img src="/tan-ning.svg" width="60" height="38" alt="" /> {siteConfig.siteName}
           </button>
 
           <div className="hidden md:flex items-center gap-8">
             {siteConfig.navItems.map((item) => (
               <button
                 key={item.href}
+                aria-current={activeId === item.href.slice(1) ? "location" : undefined}
                 onClick={() => handleNav(item.href)}
                 className={`text-sm tracking-wide transition-colors hover:text-vivid-purple-400 ${
                   activeId === item.href.replace('#', '')
@@ -67,6 +64,8 @@ export default function Navbar() {
               onClick={() => setMobileOpen(true)}
               className="flex flex-col gap-1.5 p-2"
               aria-label="打开菜单"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
             >
               <span className="block h-0.5 w-6 bg-gray-700 dark:bg-cinema-text" />
               <span className="block h-0.5 w-6 bg-gray-700 dark:bg-cinema-text" />
@@ -74,6 +73,7 @@ export default function Navbar() {
             </button>
           </div>
         </div>
+        <PageTimeline sections={sectionIds} />
       </nav>
 
       <MobileMenu

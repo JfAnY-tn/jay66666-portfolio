@@ -1,26 +1,20 @@
-import { useState, useRef, useEffect } from 'react';
+import { useLibrary } from '../../context/Library';
+import { useState } from 'react';
 import { validateName, validateEmail, validateSubject, validateMessage } from '../../utils/validation';
 import Button from './Button';
 
 const initialState = { name: '', email: '', subject: '', message: '' };
 
 export default function ContactForm() {
+  const { saved, toggleSaved, play } = useLibrary();
+  const references = saved.map(item => "《" + item.title + "》").join("、");
   const [values, setValues] = useState(initialState);
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | submitting | success
-  const nameRef = useRef(null);
-
-  useEffect(() => {
-    if (status === 'success') {
-      const timer = setTimeout(() => {
-        setStatus('idle');
-        setValues(initialState);
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [status]);
-
+  const [brief, setBrief] = useState("");
+  const [copied, setCopied] = useState(null);
   const handleChange = (e) => {
+    setBrief("");
+    setCopied(null);
     const { name, value } = e.target;
     setValues((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -48,18 +42,17 @@ export default function ContactForm() {
       return;
     }
 
-    setStatus('submitting');
+    setBrief([values.subject.trim(), values.message.trim(), values.name.trim(), values.email.trim()].join("\n\n"));
+  };
 
-    setTimeout(() => {
-      console.log('表单提交:', {
-        name: values.name.trim(),
-        email: values.email.trim(),
-        subject: values.subject.trim(),
-        message: values.message.trim(),
-        submittedAt: new Date().toISOString(),
-      });
-      setStatus('success');
-    }, 600);
+  const output = references ? brief + "\n\n参考作品：" + references : brief;
+  const copyBrief = async () => {
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(output);
+    } catch {
+      setCopied(false);
+    }
   };
 
   const fieldClass = (name) =>
@@ -69,23 +62,35 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <div className="reference-list">
+        <h3>参考作品 · {saved.length}</h3>
+        {saved.length === 0 && <a href="#portfolio">去作品集挑选参考片 ↗</a>}
+        {saved.map(item => (
+          <div key={item.id}>
+            <button type="button" onClick={() => play(item, saved)}>▶　{item.title}</button>
+            <button type="button" aria-label={"移除" + item.title} onClick={() => toggleSaved(item.id)}>×</button>
+          </div>
+        ))}
+      </div>
       {/* Name */}
       <div>
         <label htmlFor="field-name" className="block text-sm font-medium mb-1.5 text-gray-700 dark:text-cinema-text">
           姓名 <span className="text-hot-pink-500">*</span>
         </label>
         <input
-          ref={nameRef}
           id="field-name"
           name="name"
+          required
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "error-name" : undefined}
           type="text"
           value={values.name}
           onChange={handleChange}
-          placeholder="你的名字"
+          autoComplete="name" placeholder="你的名字"
           className={fieldClass('name')}
         />
         {errors.name && (
-          <p className="mt-1 text-xs text-hot-pink-500">{errors.name}</p>
+          <p id="error-name" role="alert" className="mt-1 text-xs text-hot-pink-500">{errors.name}</p>
         )}
       </div>
 
@@ -97,14 +102,17 @@ export default function ContactForm() {
         <input
           id="field-email"
           name="email"
+          required
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "error-email" : undefined}
           type="email"
           value={values.email}
           onChange={handleChange}
-          placeholder="your@email.com"
+          autoComplete="email" placeholder="your@email.com"
           className={fieldClass('email')}
         />
         {errors.email && (
-          <p className="mt-1 text-xs text-hot-pink-500">{errors.email}</p>
+          <p id="error-email" role="alert" className="mt-1 text-xs text-hot-pink-500">{errors.email}</p>
         )}
       </div>
 
@@ -116,6 +124,9 @@ export default function ContactForm() {
         <input
           id="field-subject"
           name="subject"
+          required
+          aria-invalid={!!errors.subject}
+          aria-describedby={errors.subject ? "error-subject" : undefined}
           type="text"
           value={values.subject}
           onChange={handleChange}
@@ -123,7 +134,7 @@ export default function ContactForm() {
           className={fieldClass('subject')}
         />
         {errors.subject && (
-          <p className="mt-1 text-xs text-hot-pink-500">{errors.subject}</p>
+          <p id="error-subject" role="alert" className="mt-1 text-xs text-hot-pink-500">{errors.subject}</p>
         )}
       </div>
 
@@ -135,6 +146,9 @@ export default function ContactForm() {
         <textarea
           id="field-message"
           name="message"
+          required
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "error-message" : undefined}
           rows={4}
           value={values.message}
           onChange={handleChange}
@@ -142,26 +156,18 @@ export default function ContactForm() {
           className={`${fieldClass('message')} resize-none`}
         />
         {errors.message && (
-          <p className="mt-1 text-xs text-hot-pink-500">{errors.message}</p>
+          <p id="error-message" role="alert" className="mt-1 text-xs text-hot-pink-500">{errors.message}</p>
         )}
       </div>
 
-      {/* Submit */}
-      <Button
-        type="submit"
-        size="lg"
-        className="w-full"
-        disabled={status === 'submitting'}
-      >
-        {status === 'submitting' ? '发送中...' : '发送留言'}
-      </Button>
-
-      {/* Success */}
-      {status === 'success' && (
-        <div className="rounded-xl bg-electric-teal-500/10 border border-electric-teal-500/30 p-4 text-center text-sm text-electric-teal-400">
-          感谢留言！我会尽快回复您。
-        </div>
-      )}
+      <Button type="submit" className="w-full">生成项目简报</Button>
+      <p className="text-xs leading-5 opacity-75">只在本页整理内容。生成后，请自行通过邮箱或微信发送。</p>
+      {brief && <div className="brief">
+        <label htmlFor="brief-output">项目简报</label>
+        <textarea id="brief-output" readOnly rows={7} value={output} onFocus={e => e.target.select()} />
+        <button type="button" onClick={copyBrief}>复制简报</button>
+        <p role="status">{copied === output ? "已复制。请粘贴到邮件或微信中发送。" : copied === false ? "请选中上方简报文字，手动复制。" : ""}</p>
+      </div>}
     </form>
   );
 }

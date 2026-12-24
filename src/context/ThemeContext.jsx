@@ -9,7 +9,8 @@ function isNightTime() {
 
 export function ThemeProvider({ children }) {
   const [mode, setModeState] = useState(() => {
-    return localStorage.getItem('themeMode') || 'dark';
+    try { return localStorage.getItem('themeMode') || 'dark'; }
+    catch { return 'dark'; }
   });
 
   const [dark, setDark] = useState(() => {
@@ -19,7 +20,7 @@ export function ThemeProvider({ children }) {
 
   const setMode = useCallback((m) => {
     setModeState(m);
-    localStorage.setItem('themeMode', m);
+    try { localStorage.setItem('themeMode', m); } catch { /* Session only. */ }
   }, []);
 
   // Sync dark state when mode changes

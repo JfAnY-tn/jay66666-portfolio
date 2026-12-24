@@ -284,7 +284,18 @@ function ThumbnailCapture({ videoUrl, episodes, onCaptured, onClose }) {
 }
 
 export default function EditVideoModal({ item, isOpen, onClose, onSave, onReset }) {
-  const [form, setForm] = useState({});
+  const [form, setForm] = useState(() => ({
+    title: item.title || '',
+    category: item.category || 'corporate',
+    thumbnailUrl: item.thumbnailUrl || '',
+    videoUrl: item.videoUrl || '',
+    duration: item.duration || '',
+    previewStart: item.previewStart || 0,
+    previewEpisodeIndex: item.previewEpisodeIndex ?? 0,
+    tags: (item.tags || []).join('，'),
+    description: item.description || '',
+    episodes: item.episodes ? [...item.episodes] : [],
+  }));
   const [captureTarget, setCaptureTarget] = useState(null);
 
   const detectedPlatform = useMemo(() => detectVideoPlatform(form.videoUrl || ''), [form.videoUrl]);
@@ -293,22 +304,6 @@ export default function EditVideoModal({ item, isOpen, onClose, onSave, onReset 
 
   const showEpisodesEditor = form.category === 'course-production' || form.category === 'short-video';
 
-  useEffect(() => {
-    if (item) {
-      setForm({
-        title: item.title || '',
-        category: item.category || 'corporate',
-        thumbnailUrl: item.thumbnailUrl || '',
-        videoUrl: item.videoUrl || '',
-        duration: item.duration || '',
-        previewStart: item.previewStart || 0,
-        previewEpisodeIndex: item.previewEpisodeIndex ?? 0,
-        tags: (item.tags || []).join('，'),
-        description: item.description || '',
-        episodes: item.episodes ? [...item.episodes] : [],
-      });
-    }
-  }, [item]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };

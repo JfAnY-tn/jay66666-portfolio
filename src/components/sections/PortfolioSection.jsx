@@ -1,16 +1,18 @@
-import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import EditBackdrop from '../ui/EditBackdrop';
 import SectionHeading from '../ui/SectionHeading';
-import ScrollReveal from '../ui/ScrollReveal';
-import VideoCard from '../ui/VideoCard';
-import VideoModal from '../ui/VideoModal';
-import EditVideoModal from '../ui/EditVideoModal';
-import PasswordGate from '../ui/PasswordGate';
-import defaultPortfolio from '../../data/portfolio.json';
+import { lazy, Suspense, useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import HeroSection from './HeroSection';
 
+import VideoCard from '../ui/VideoCard';
+
+import PasswordGate from '../ui/PasswordGate';
+import { useLibrary, saveEdits, saveOrder } from '../../context/Library';
+
+const EditVideoModal = lazy(() => import('../ui/EditVideoModal'));
 const DESKTOP_COLS = 3;
 const MOBILE_COLS = 2;
 const ITEMS_DESKTOP = 6;  // 3 cols × 2 rows
-const ITEMS_MOBILE = 2;   // 2 cols × 1 row
+const ITEMS_MOBILE = 4;
 const GAP = 24;
 
 const categories = [
@@ -19,39 +21,6 @@ const categories = [
   { key: 'short-video', label: '短视频' },
   { key: 'course-production', label: '课程制作' },
 ];
-
-const STORAGE_KEY = 'portfolio_edits';
-const ORDER_KEY = 'portfolio_order';
-const DATA_VERSION = 2; // 递增此数字清除旧缓存
-
-// 版本不一致时清除旧缓存
-try {
-  if (localStorage.getItem('data_version') !== String(DATA_VERSION)) {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(ORDER_KEY);
-    localStorage.setItem('data_version', String(DATA_VERSION));
-  }
-} catch(e) { /* localStorage not available */ }
-
-function loadEdits() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch { return {}; }
-}
-
-function saveEdits(edits) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
-}
-
-function loadOrder() {
-  try {
-    return JSON.parse(localStorage.getItem(ORDER_KEY)) || [];
-  } catch { return []; }
-}
-
-function saveOrder(order) {
-  localStorage.setItem(ORDER_KEY, JSON.stringify(order));
-}
 
 function cardVisibility(pageIndex, colIndex, scrollX, containerW) {
   if (containerW === 0) return 1;
@@ -65,11 +34,12 @@ function cardVisibility(pageIndex, colIndex, scrollX, containerW) {
 }
 
 function updateCardStyles(container, x, w) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cards = container.querySelectorAll('[data-portfolio-card]');
   for (const card of cards) {
     const pageIdx = Number(card.dataset.page);
     const col = Number(card.dataset.col);
-    const v = cardVisibility(pageIdx, col, x, w);
+    const v = reduce ? 1 : cardVisibility(pageIdx, col, x, w);
     card.style.opacity = v;
     card.style.transform = `translateX(${(1 - v) * 80}px)`;
   }
@@ -77,16 +47,11 @@ function updateCardStyles(container, x, w) {
 
 export default function PortfolioSection() {
   const [activeCategory, setActiveCategory] = useState('all');
-  const [activeVideo, setActiveVideo] = useState(null);
+  const { portfolio, play, saved, order, setOrder, edits, setEdits } = useLibrary();
   const [editingItem, setEditingItem] = useState(null);
-  const [edits, setEdits] = useState(loadEdits);
-  const [order, setOrder] = useState(loadOrder);
+
   const [dragId, setDragId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
-  const dragIdRef = useRef(null);
-
-  // Keep dragIdRef in sync
-  useEffect(() => { dragIdRef.current = dragId; }, [dragId]);
   const lastFlipRef = useRef(0);
 
   const handleScrollDragOver = (e) => {
@@ -114,9 +79,7 @@ export default function PortfolioSection() {
 
   const [unlocked, setUnlocked] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const pendingEditRef = useRef(null);
   const scrollRef = useRef(null);
-  const scrollAnimRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activePage, setActivePage] = useState(0);
@@ -136,22 +99,6 @@ export default function PortfolioSection() {
     window.addEventListener('resize', check);
     return () => window.removeEventListener('resize', check);
   }, []);
-
-  const portfolio = useMemo(() => {
-    const items = defaultPortfolio
-      .filter((item) => item.category !== 'event')
-      .map((item) => edits[item.id] ? { ...item, ...edits[item.id] } : item);
-
-    // Sort by custom order if set
-    const orderMap = new Map(order.map((id, i) => [id, i]));
-    items.sort((a, b) => {
-      const ai = orderMap.has(a.id) ? orderMap.get(a.id) : Infinity;
-      const bi = orderMap.has(b.id) ? orderMap.get(b.id) : Infinity;
-      return ai - bi;
-    });
-    return items;
-  }, [edits, order]);
-
 
   const filtered = useMemo(
     () =>
@@ -179,6 +126,7 @@ export default function PortfolioSection() {
     setCanScrollLeft(x > 4);
     const maxScroll = el.scrollWidth - w;
     setCanScrollRight(maxScroll > 0 && x < maxScroll - 4);
+    if (maxScroll === 0) setActivePage(0);
     if (maxScroll > 0) {
       const progress = x / maxScroll;
       const idx = Math.round(progress * (totalPages - 1));
@@ -197,46 +145,20 @@ export default function PortfolioSection() {
       el.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [handleScroll]);
-
-  const startScrollAnim = useCallback(() => {
-    if (scrollAnimRef.current) return;
-    let count = 0;
-    const maxFrames = 90;
-    const animate = () => {
-      const el = scrollRef.current;
-      if (!el || count >= maxFrames) {
-        scrollAnimRef.current = null;
-        return;
-      }
-      count++;
-      updateCardStyles(el, el.scrollLeft, el.clientWidth);
-      scrollAnimRef.current = requestAnimationFrame(animate);
-    };
-    scrollAnimRef.current = requestAnimationFrame(animate);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (scrollAnimRef.current) cancelAnimationFrame(scrollAnimRef.current);
-    };
-  }, []);
+  }, [handleScroll, activeCategory, itemsPerPage]);
 
   const scroll = (direction) => {
     const el = scrollRef.current;
     if (!el) return;
     const page = el.querySelector('.snap-start');
     const pageWidth = page?.offsetWidth || el.clientWidth;
-    el.scrollBy({ left: direction * (pageWidth + GAP), behavior: 'smooth' });
-    startScrollAnim();
+    el.scrollTo({ left: (activePage + direction) * (pageWidth + GAP), behavior: 'auto' });
   };
 
   const handleCategoryChange = (key) => {
     setActiveCategory(key);
     setActivePage(0);
     scrollRef.current?.scrollTo({ left: 0, behavior: 'instant' });
-    const el = scrollRef.current;
-    if (el) updateCardStyles(el, 0, el.clientWidth);
   };
 
   const handleEditSave = (updated) => {
@@ -259,64 +181,38 @@ export default function PortfolioSection() {
   };
 
   return (
-    <section id="portfolio" className="py-24 md:py-32">
+    <>
+      <HeroSection portfolio={portfolio} onPlay={play} onBrowseAll={() => handleCategoryChange('all')} />
+      <section id="portfolio" className="scroll-mt-16 py-10 md:py-14">
+        <EditBackdrop section="portfolio" />
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading
-          number="作品集"
-          title="精选作品"
-          subtitle="每一个项目都是一次全新的创作旅程。点击视频卡片观看完整作品。"
-        />
-
-        {/* Filter tags */}
-        <ScrollReveal className="mb-10">
-          <div className="flex flex-wrap justify-center gap-2">
+        <div className="archive-head">
+          <SectionHeading number="01" english="WORK" title="作品集" />
+          <div className="paging">
+            <button aria-label="上一页" disabled={!canScrollLeft} onClick={() => scroll(-1)}>←</button>
+            <button aria-label="下一页" disabled={!canScrollRight} onClick={() => scroll(1)}>→</button>
+          </div>
+          <div className="filters">
             {categories.map((cat) => (
               <button
                 key={cat.key}
+                aria-pressed={activeCategory === cat.key}
                 onClick={() => handleCategoryChange(cat.key)}
-                className={`px-4 py-2 text-sm rounded-full transition-all duration-200 ${
-                  activeCategory === cat.key
-                    ? 'bg-vivid-purple-500 text-white shadow-lg shadow-vivid-purple-500/25'
-                    : 'bg-gray-100 dark:bg-cinema-surface text-gray-500 dark:text-cinema-text-muted hover:bg-gray-200 dark:hover:bg-cinema-surface-hover hover:text-gray-800 dark:hover:text-cinema-text'
-                }`}
+                className="filter-tab"
               >
-                {cat.label}
+                {cat.label} <span className="ml-1 font-mono text-xs">{cat.key === "all" ? portfolio.length : portfolio.filter(item => item.category === cat.key).length}</span>
               </button>
             ))}
           </div>
-        </ScrollReveal>
+        </div>
 
+        <div className="reference-link">
+          <span>{unlocked ? '拖动作品排序，点击铅笔编辑' : '点击书签收藏作品，加入合作简报'}</span>
+          <a href="#contact">参考清单 · {saved.length} ↗</a>
+        </div>
         {/* Carousel */}
         {filtered.length > 0 && (
           <div className="relative">
-            {/* Left arrow */}
-            <div className="absolute left-0 top-1/2 -translate-y-1/2 z-10">
-              <button
-                onClick={() => scroll(-1)}
-                disabled={!canScrollLeft}
-                className="w-12 h-12 flex items-center justify-center rounded-full bg-white/80 dark:bg-cinema-dark/80 border border-gray-200 dark:border-cinema-surface transition-all disabled:opacity-25 disabled:cursor-not-allowed enabled:hover:bg-gray-100 dark:enabled:hover:bg-cinema-surface enabled:hover:border-vivid-purple-500/30 text-gray-800 dark:text-cinema-text shadow-lg shadow-black/10 dark:shadow-black/20"
-                aria-label="上一页"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Right arrow */}
-            <div className="absolute right-0 top-1/2 -translate-y-1/2 z-10">
-              <button
-                onClick={() => scroll(1)}
-                disabled={!canScrollRight}
-                className="w-12 h-12 flex items-center justify-center rounded-full bg-white/80 dark:bg-cinema-dark/80 border border-gray-200 dark:border-cinema-surface transition-all disabled:opacity-25 disabled:cursor-not-allowed enabled:hover:bg-gray-100 dark:enabled:hover:bg-cinema-surface enabled:hover:border-vivid-purple-500/30 text-gray-800 dark:text-cinema-text shadow-lg shadow-black/10 dark:shadow-black/20"
-                aria-label="下一页"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-
             {/* Scrollable track */}
             <div
               ref={scrollRef}
@@ -327,7 +223,8 @@ export default function PortfolioSection() {
               {pages.map((pageItems, pageIdx) => (
                 <div
                   key={pageIdx}
-                  className={`snap-start flex-shrink-0 w-full grid gap-4 md:gap-6 self-start ${itemsPerPage <= 2 ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-3'}`}
+                  inert={pageIdx === activePage || dragId ? undefined : ""}
+                  className="snap-start flex-shrink-0 w-full grid gap-4 md:gap-6 self-start grid-cols-2 lg:grid-cols-3"
                 >
                   {pageItems.map((item, i) => {
                     const col = i % colsPerRow;
@@ -344,13 +241,9 @@ export default function PortfolioSection() {
                           opacity: isDragging ? 0.4 : 1,
                           willChange: 'opacity, transform',
                         }}
-                        draggable
+                        draggable={unlocked}
                         onDragStart={(e) => {
-                          if (!unlocked) {
-                            e.preventDefault();
-                            setShowPassword(true);
-                            return;
-                          }
+                          if (!unlocked) { e.preventDefault(); return; }
                           e.dataTransfer.effectAllowed = 'move';
                           setDragId(item.id);
                         }}
@@ -387,16 +280,9 @@ export default function PortfolioSection() {
                       >
                         <VideoCard
                           {...item}
-                          onClick={() => setActiveVideo(item)}
-                          onCaptureThumbnail={(path) => handleCaptureThumbnail(item.id, path)}
-                          onEdit={() => {
-                            if (unlocked) {
-                              setEditingItem(item);
-                            } else {
-                              pendingEditRef.current = item;
-                              setShowPassword(true);
-                            }
-                          }}
+                          onClick={() => play(item, filtered)}
+                          onCaptureThumbnail={unlocked ? path => handleCaptureThumbnail(item.id, path) : undefined}
+                          onEdit={unlocked ? () => setEditingItem(item) : undefined}
                         />
                       </div>
                     );
@@ -409,27 +295,23 @@ export default function PortfolioSection() {
 
         {/* Page dots */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2 mt-6">
+          <div className="work-pages">
             {pages.map((_, i) => (
               <button
                 key={i}
-                onClick={() => {
-                  const el = scrollRef.current;
-                  if (!el) return;
-                  const page = el.querySelectorAll('.snap-start')[i];
-                  page?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-                  startScrollAnim();
-                }}
-                className={`rounded-full transition-all duration-300 ${
-                  i === activePage
-                    ? 'w-6 h-2 bg-vivid-purple-500'
-                    : 'w-2 h-2 bg-gray-300 dark:bg-cinema-surface-hover hover:bg-gray-400 dark:hover:bg-cinema-text-muted'
-                }`}
+                onClick={() => scroll(i - activePage)}
+                aria-current={i === activePage ? "page" : undefined}
                 aria-label={`第 ${i + 1} 页`}
               />
             ))}
           </div>
         )}
+
+        <div className="manage-work">
+          <button type="button" onClick={() => unlocked ? setUnlocked(false) : setShowPassword(true)}>
+            {unlocked ? '结束编辑' : '作品管理'}
+          </button>
+        </div>
 
         {filtered.length === 0 && (
           <p className="text-center text-gray-500 dark:text-cinema-text-muted py-12">
@@ -438,32 +320,20 @@ export default function PortfolioSection() {
         )}
       </div>
 
-      <VideoModal
-        video={activeVideo}
-        isOpen={!!activeVideo}
-        onClose={() => setActiveVideo(null)}
-      />
-
-      <EditVideoModal
-        item={editingItem}
-        isOpen={!!editingItem}
-        onClose={() => setEditingItem(null)}
-        onSave={handleEditSave}
-        onReset={handleEditReset}
-      />
-
+      {editingItem && <Suspense fallback={<p role="status">正在加载编辑器…</p>}>
+        <EditVideoModal key={editingItem.id} item={editingItem} isOpen onClose={() => setEditingItem(null)}
+          onSave={handleEditSave} onReset={handleEditReset} />
+      </Suspense>}
       <PasswordGate
         isOpen={showPassword}
         onClose={() => setShowPassword(false)}
         onUnlock={() => {
           setUnlocked(true);
           setShowPassword(false);
-          if (pendingEditRef.current) {
-            setEditingItem(pendingEditRef.current);
-            pendingEditRef.current = null;
-          }
         }}
       />
-    </section>
+      </section>
+
+    </>
   );
 }

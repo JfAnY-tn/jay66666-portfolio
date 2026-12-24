@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import EditBackdrop from '../ui/EditBackdrop';
 import SectionHeading from '../ui/SectionHeading';
 import ScrollReveal from '../ui/ScrollReveal';
 import ContactForm from '../ui/ContactForm';
@@ -34,61 +36,79 @@ const contactInfo = [
   },
 ];
 
+function ContactValue({ info }) {
+  const [feedback, setFeedback] = useState('');
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(info.value);
+      setFeedback('已复制');
+    } catch {
+      setFeedback('请手动复制');
+    }
+  };
+  return (
+    <div className="contact-row">
+      <div className="contact-symbol">{info.icon}</div>
+      <div className="min-w-0">
+        <div className="text-sm text-cinema-text-muted">{info.label}</div>
+        <div className="contact-value">{info.value}</div>
+      </div>
+      {info.label !== '所在地' && (
+        <button type="button" onClick={copy} onBlur={() => setFeedback('')} aria-label={'复制' + info.label}>
+          <span aria-live="polite">{feedback || '复制'}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function ContactSection() {
   return (
     <section id="contact" className="py-24 md:py-32">
+        <EditBackdrop section="contact" />
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          number="联系我"
-          title="开启一个项目"
-          subtitle="有任何剪辑需求或合作意向，欢迎随时联系。我会在 24 小时内回复。"
+          number="05" english="CONTACT"
+          title="联系我"
+          subtitle="写下片长、用途和交付日期，生成简报后通过邮箱或微信发给我。"
         />
 
-        <div className="grid gap-12 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-5">
           {/* Form */}
           <ScrollReveal className="lg:col-span-3">
-            <div className="rounded-2xl border border-gray-200 dark:border-cinema-surface bg-white dark:bg-cinema-dark/50 p-8">
+            <div className="contact-panel">
               <ContactForm />
             </div>
           </ScrollReveal>
 
           {/* Contact info */}
           <ScrollReveal delay={100} className="lg:col-span-2">
-            <div className="rounded-2xl border border-gray-200 dark:border-cinema-surface bg-white dark:bg-cinema-dark/50 p-8 h-full flex flex-col justify-between">
+            <div className="contact-panel h-full flex flex-col justify-between">
               <div>
                 <h3 className="text-lg font-bold mb-6 text-gray-800 dark:text-cinema-text">联系方式</h3>
                 <div className="space-y-5">
-                  {contactInfo.map((info) => (
-                    <div key={info.label} className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-vivid-purple-500/10 flex items-center justify-center text-vivid-purple-400 flex-shrink-0">
-                        {info.icon}
-                      </div>
-                      <div>
-                        <div className="text-sm text-gray-500 dark:text-cinema-text-muted">{info.label}</div>
-                        <div className="text-sm font-medium text-gray-800 dark:text-cinema-text">{info.value}</div>
-                      </div>
-                    </div>
-                  ))}
+                  {contactInfo.map(info => <ContactValue key={info.label} info={info} />)}
                 </div>
               </div>
 
-              {/* Social links */}
+              {Object.keys(siteConfig.socialLinks).length > 0 && (
               <div className="mt-8 pt-6 border-t border-gray-200 dark:border-cinema-surface">
                 <div className="text-sm text-gray-500 dark:text-cinema-text-muted mb-3">社交媒体</div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   {Object.entries(siteConfig.socialLinks).map(([name, url]) => (
                     <a
                       key={name}
                       href={url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 text-sm capitalize text-gray-500 dark:text-cinema-text-muted bg-gray-100 dark:bg-cinema-surface rounded-lg hover:bg-vivid-purple-500/20 hover:text-vivid-purple-400 transition-all"
+                      className="social-link"
                     >
                       {name}
                     </a>
                   ))}
                 </div>
               </div>
+              )}
             </div>
           </ScrollReveal>
         </div>

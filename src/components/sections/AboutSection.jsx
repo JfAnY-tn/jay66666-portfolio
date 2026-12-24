@@ -1,3 +1,6 @@
+import EditBackdrop from '../ui/EditBackdrop';
+import Career from '../ui/Career';
+import ColorWipe from '../ui/ColorWipe';
 import { useInView } from 'react-intersection-observer';
 import SectionHeading from '../ui/SectionHeading';
 import ScrollReveal from '../ui/ScrollReveal';
@@ -21,7 +24,7 @@ const skills = [
 function StatCard({ value, suffix, label, start }) {
   const count = useCountUp(value, start, 2000);
   return (
-    <div className="rounded-2xl border border-gray-200 dark:border-cinema-surface bg-white dark:bg-cinema-dark/50 p-6 text-center">
+    <div className="stat-cell">
       <div className="text-3xl font-bold text-vivid-purple-400">
         {count}{suffix}
       </div>
@@ -37,9 +40,9 @@ function SkillBar({ name, level, start }) {
         <span>{name}</span>
         <span className="text-gray-500 dark:text-cinema-text-muted">{start ? <AnimatedPercent target={level} start={start} /> : '0'}%</span>
       </div>
-      <div className="h-2 rounded-full bg-gray-200 dark:bg-cinema-surface overflow-hidden">
+      <div className="skill-track">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-vivid-purple-500 to-hot-pink-500 transition-all duration-1000 ease-out"
+          className="skill-fill transition-all duration-1000 ease-out"
           style={{ width: start ? `${level}%` : '0%' }}
         />
       </div>
@@ -58,17 +61,19 @@ export default function AboutSection() {
 
   return (
     <section id="about" className="py-24 md:py-32">
+        <EditBackdrop section="about" />
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          number="关于我"
-          title="用剪辑讲述故事"
-          subtitle="5 年剪辑经验，擅长企业宣传片、活动快剪、课程制作及短视频。先后就职于天天鉴宝、博集天卷、开开华彩等知名企业，拥有丰富的商业剪辑实战经验。"
+          number="03" english="ABOUT"
+          title="关于我"
+          subtitle="从鉴宝短视频到读书会，再到品牌宣传片。点选任职经历，回看对应作品。"
         />
 
+        <Career />
         <div className="grid gap-12 lg:grid-cols-2">
           {/* Bio */}
           <ScrollReveal>
-            <div className="rounded-2xl border border-gray-200 dark:border-cinema-surface bg-white dark:bg-cinema-dark/50 p-8">
+            <div className="bio-panel">
               <h3 className="mb-4 text-xl font-bold text-gray-800 dark:text-cinema-text">个人简介</h3>
               <div className="space-y-4 text-gray-500 dark:text-cinema-text-muted leading-relaxed">
                 <p>
@@ -84,13 +89,14 @@ export default function AboutSection() {
                   这些日常观察也反哺了我的剪辑审美。
                 </p>
               </div>
+              <ColorWipe />
             </div>
           </ScrollReveal>
 
           {/* Stats + Skills */}
           <div className="space-y-8">
             <ScrollReveal delay={100}>
-              <div ref={statsRef} className="grid grid-cols-2 gap-4">
+              <div ref={statsRef} className="stat-grid">
                 {stats.map((stat) => (
                   <StatCard key={stat.label} {...stat} start={statsInView} />
                 ))}
@@ -98,7 +104,7 @@ export default function AboutSection() {
             </ScrollReveal>
 
             <ScrollReveal delay={200}>
-              <div ref={skillsRef} className="rounded-2xl border border-gray-200 dark:border-cinema-surface bg-white dark:bg-cinema-dark/50 p-8">
+              <div ref={skillsRef} className="bio-panel">
                 <h3 className="mb-6 text-lg font-bold text-gray-800 dark:text-cinema-text">技能与工具</h3>
                 <div className="space-y-4">
                   {skills.map((skill) => (

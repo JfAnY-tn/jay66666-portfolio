@@ -4,7 +4,7 @@ import { useTheme } from '../../context/ThemeContext';
 const options = [
   {
     mode: 'light',
-    label: '日间模式',
+    label: '日间深灰',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4" />
@@ -14,7 +14,7 @@ const options = [
   },
   {
     mode: 'dark',
-    label: '夜间模式',
+    label: '夜间纯黑',
     icon: (
       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
         <path d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />

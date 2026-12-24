@@ -1,0 +1,108 @@
+/* Clip only the artwork so dialogs and full-width carousels keep their stacking order. */
+.film-body > section:not(.stage), .credit-stage,
+.edit-art + .max-w-7xl, .art-hero + .still + .frame, .credit-stage > .edit-art + div {
+  position: relative;
+}
+.edit-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  color: #e9e1d5;
+  --amber: #ff8047;
+}
+.edit-art svg { position:absolute; }
+.edit-art text { font: 12px Consolas,monospace; fill: currentColor; letter-spacing: .08em; }
+.edit-art .art-accent { color:var(--amber); }
+.art-portfolio,.art-services,.art-about,.art-contact {
+  background: radial-gradient(ellipse 55% 290px at 85% 0%, #ec693511, transparent);
+}
+.art-portfolio::before,.art-services::before,.art-about::before,.art-contact::before {
+  content:"";
+  position:absolute;
+  inset:0 var(--edge);
+  background:repeating-linear-gradient(to right,#f5e6d609 0 1px,transparent 1px 8.33333%);
+  mask-image:linear-gradient(#0007,transparent 42%,transparent 76%,#0006);
+}
+.edit-art .sequence-art {
+  top:0; right:calc(var(--edge) - 42px); width:min(65vw,960px);
+  opacity:.20; mask-image:linear-gradient(to right,transparent,#000 48%),linear-gradient(#000 30%,transparent 74%); mask-composite:intersect;
+}
+.edit-art .curve-art {
+  top:clamp(-84px,-5vw,-35px); right:calc(var(--edge) - 45px); width:min(68vw,990px);
+  opacity:.25; mask-image:linear-gradient(to right,transparent,#000 42%),linear-gradient(#000 61%,transparent 89%); mask-composite:intersect;
+}
+.art-about { background:radial-gradient(ellipse 420px 350px at 90% 80px,#de663519,transparent); }
+.edit-art .scope-art {
+  right:calc(var(--edge) - 138px); top:clamp(-196px,-13vw,-122px); width:clamp(350px,33vw,500px);
+  opacity:.22; mask-image:linear-gradient(black 56%,#0002 71%,transparent 91%);
+}
+.art-testimonials {
+  background:radial-gradient(ellipse 48% 65% at 0 55%,#ff723415,transparent),
+             radial-gradient(ellipse 48% 60% at 100% 55%,#ff723415,transparent);
+}
+.edit-art .wave-art {
+  width:100%; top:55%; transform:translateY(-50%); height:clamp(130px,18vw,300px);
+  color:#ff965d; opacity:.32;
+  mask-image:linear-gradient(90deg,black, #0001 24%,transparent 45% 55%,#0001 76%,black);
+}
+.art-contact { background:radial-gradient(ellipse 70% 430px at 100% -120px,#ff753921,transparent); }
+.film-tail {
+  position:absolute; top:-12px; right:-40px; width:min(64vw,970px); height:clamp(134px,16vw,232px);
+  transform:rotate(-12deg); opacity:.12; mask-image:linear-gradient(to right,transparent,black 86%);
+  background: repeating-linear-gradient(90deg,#ddd 0 1px,transparent 1px 31%) center / 100% 72% no-repeat,
+              linear-gradient(0deg,transparent 13%,#ddd 13% calc(13% + 1px),transparent calc(13% + 1px) 87%,#ddd 87% calc(87% + 1px),transparent calc(87% + 1px));
+  border-block:1px solid currentColor;
+}
+.film-tail::before,.film-tail::after {
+  content:''; position:absolute; left:0; right:0; height:6%;
+  background:repeating-linear-gradient(90deg,currentColor 0 15px,transparent 15px 26px);
+}
+.film-tail::before {top:3%}
+.film-tail::after {bottom:3%}
+.film-tail span {position:absolute; bottom:18%; right:11%; font:12px monospace; color:var(--amber); letter-spacing:.2em;}
+.art-hero { color:#fff6e6a6; }
+.viewfinder { position:absolute; inset:104px calc(var(--edge) * .48) 19px; }
+.viewfinder i { width:23px; height:23px; position:absolute; border:0 solid currentColor; }
+.viewfinder i:nth-child(1) { left:0; top:0; border-width:1px 0 0 1px; }
+.viewfinder i:nth-child(2) { right:0; top:0; border-width:1px 1px 0 0; }
+.viewfinder i:nth-child(3) { left:0; bottom:0; border-width:0 0 1px 1px; }
+.viewfinder i:nth-child(4) { right:0; bottom:0; border-width:0 1px 1px 0; }
+.viewfinder::before,.viewfinder::after {
+  content:""; position:absolute; top:50%; transform:translateY(-50%); width:13px; height:45%;
+  background:linear-gradient(var(--amber),var(--amber)) center left / 100% 2px no-repeat,
+     repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 36px) left center / 9px 100% no-repeat,
+     repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 9px) left center / 4px 100% no-repeat;
+  mask-image:linear-gradient(transparent,#000 40% 60%,transparent);
+}
+.viewfinder::after {right:0; transform:translateY(-50%) scaleX(-1);}
+.art-credits {
+  background:radial-gradient(ellipse at center,#d46e3010,transparent 62%),
+    repeating-linear-gradient(0deg,#ded7bf20 0 11px,transparent 11px 24px) 2.4% center / 16px 100% no-repeat,
+    repeating-linear-gradient(0deg,#ded7bf20 0 11px,transparent 11px 24px) 97.6% center / 16px 100% no-repeat;
+}
+.edit-art .leader-art {
+  width:min(91vw,650px); top:50%; left:50%; transform:translate(-50%,-50%);
+  opacity:.18; mask-image:radial-gradient(transparent 28%,black 66%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .leader-sweep { animation:leader-turn 32s linear infinite; }
+  @supports (animation-timeline:view()) {
+    .art-portfolio { view-timeline-name:--sequence; }
+    .rail-needle { animation:needle-travel linear both; animation-timeline:--sequence; animation-range:entry 0% exit 60%; }
+  }
+}
+@keyframes leader-turn { to { transform:rotate(360deg); } }
+@keyframes needle-travel { from { transform:translateX(-215px) } to { transform:translateX(246px) } }
+@media (max-width:760px) {
+  .viewfinder { inset:82px 10px 6px; }
+  .viewfinder i { width:14px; height:14px; }
+  .viewfinder::before,.viewfinder::after { display:none; }
+  .edit-art .sequence-art { width:360px; top:0; right:-58px; opacity:.18; }
+  .edit-art .curve-art { width:430px; top:-14px; right:-74px; }
+  .edit-art .scope-art { width:240px; top:-56px; right:-52px; }
+  .edit-art .wave-art { width:180%; left:-40%; height:130px; top:30%; opacity:.19; mask-image:linear-gradient(black,transparent); }
+  .film-tail { top:-33px; right:-56px; width:360px; }
+  .art-credits { background-size:auto,8px 100%,8px 100%; }
+}

@@ -5,11 +5,7 @@
   "email": "1930177519@qq.com",
   "wechat": "JfAnY16",
   "location": "北京",
-  "socialLinks": {
-    "bilibili": "https://space.bilibili.com/",
-    "douyin": "https://www.douyin.com/",
-    "xiaohongshu": "https://www.xiaohongshu.com/"
-  },
+  "socialLinks": {},
   "navItems": [
     { "label": "作品集", "href": "#portfolio" },
     { "label": "服务", "href": "#services" },

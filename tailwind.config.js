@@ -5,25 +5,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        'cinema-black': '#0A0A14',
-        'cinema-dark': '#12122A',
-        'cinema-surface': '#1A1A3E',
-        'cinema-surface-hover': '#222250',
+        'cinema-black': '#0B0B0B',
+        'cinema-dark': '#141414',
+        'cinema-surface': '#262626',
+        'cinema-surface-hover': '#353535',
         'vivid-purple': {
-          400: '#A78BFA',
-          500: '#8B5CF6',
-          600: '#7C3AED',
+          400: '#FF8959',
+          500: '#F0632D',
+          600: '#BC4217',
         },
         'electric-teal': {
           400: '#34D399',
           500: '#10B981',
         },
         'hot-pink': {
-          500: '#F43F5E',
+          500: '#FF9955',
         },
         golden: '#FFD166',
-        'cinema-text': '#F8FAFC',
-        'cinema-text-muted': '#B8B8D0',
+        'cinema-text': '#F6F5F0',
+        'cinema-text-muted': '#B4B2AE',
       },
       fontFamily: {
         sans: ['-apple-system', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'sans-serif'],
