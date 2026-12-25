@@ -1,5 +1,7 @@
 import EditBackdrop from '../ui/EditBackdrop';
-import { useState } from 'react';
+import GlassTitle from '../ui/GlassTitle';
+import GlassLens from '../ui/GlassLens';
+import { useRef, useState } from 'react';
 import site from '../../data/siteConfig.json';
 
 const picks = ['project-25', 'project-11', 'project-13', 'project-29'];
@@ -9,6 +11,7 @@ const timecode = seconds => [Math.floor(seconds / 3600), Math.floor(seconds / 60
 
 export default function HeroSection({ portfolio, onPlay, onBrowseAll }) {
   const [selected, select] = useState(0);
+  const still = useRef(null);
   const clips = picks.map(id => portfolio.find(item => item.id === id)).filter(Boolean);
   const clip = clips[selected] || clips[0];
   if (!clip) return null;
@@ -17,21 +20,25 @@ export default function HeroSection({ portfolio, onPlay, onBrowseAll }) {
   const seconds = duration?.split(':').reduce((sum, part) => sum * 60 + Number(part), 0);
   return (
     <section id="hero" className="stage" aria-label="精选作品">
-      <div className="monitor">
+      <div className="monitor" data-clip={clip.id}>
         <EditBackdrop section="hero" />
-        <img key={clip.id} className="still" src={clip.thumbnailUrl} alt="" />
+        <img ref={still} key={clip.id} className="still" src={clip.thumbnailUrl} alt="" />
         <div className="frame">
           <div className="identity">
             <div className="eyebrow"><i /> VIDEO EDITOR &nbsp; / &nbsp; BEIJING</div>
-            <h1><span lang="en">TAN<br/>NING<span className="ink">.</span></span>
+            <h1><GlassTitle src={clip.thumbnailUrl} still={still} />
               <span className="byline">{site.siteName} <b>/</b> 视频剪辑师</span>
             </h1>
             <div className="actions">
-              <button onClick={() => onPlay(clip, clips)} aria-label={'播放' + clip.title}>
+              <button className="glass" onClick={() => onPlay(clip, clips)} aria-label={'播放' + clip.title}>
+                <GlassLens id="play-lens" />
                 <svg width="13" height="14" viewBox="0 0 13 14" fill="currentColor" aria-hidden="true"><path d="M1 1v12L12 7Z"/></svg>
                 播放作品
               </button>
-              <a href="#portfolio" onClick={onBrowseAll}>全部作品 <span aria-hidden="true">↓</span></a>
+              <a className="glass" href="#portfolio" onClick={onBrowseAll}>
+                <GlassLens id="browse-lens" />
+                全部作品 <span aria-hidden="true">↓</span>
+              </a>
             </div>
           </div>
           <div className="clip-title" aria-live="polite">

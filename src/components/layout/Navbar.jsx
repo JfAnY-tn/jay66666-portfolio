@@ -1,4 +1,5 @@
 import PageTimeline from './PageTimeline';
+import GlassLens from '../ui/GlassLens';
 import { useState, useEffect } from 'react';
 import siteConfig from '../../data/siteConfig.json';
 import useScrollSpy from '../../hooks/useScrollSpy';
@@ -30,7 +31,8 @@ export default function Navbar() {
   return (
     <>
       <nav className={scrolled ? "topbar topbar-solid" : "topbar"}>
-        <div className="nav-inner flex items-center justify-between">
+        <div className="nav-inner glass flex items-center justify-between">
+          <GlassLens id="nav-lens" />
           <button
             onClick={() => scrollTo('hero')}
             className="wordmark"
