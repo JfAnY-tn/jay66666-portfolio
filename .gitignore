@@ -5,3 +5,6 @@ dist
 *.png
 *.pptx
 generate_ppt.py
+
+# Desktop archives are published separately through GitHub Releases.
+/public/downloads/motionkit/

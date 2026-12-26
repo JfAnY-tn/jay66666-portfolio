@@ -8,6 +8,7 @@
   "socialLinks": {},
   "navItems": [
     { "label": "作品集", "href": "#portfolio" },
+    { "label": "动效库", "href": "#motion" },
     { "label": "服务", "href": "#services" },
     { "label": "关于我", "href": "#about" },
     { "label": "客户评价", "href": "#testimonials" },

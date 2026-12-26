@@ -68,7 +68,7 @@ export default function ContactSection() {
         <EditBackdrop section="contact" />
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          number="05" english="CONTACT"
+          number="06" english="CONTACT"
           title="联系我"
           subtitle="写下片长、用途和交付日期，生成简报后通过邮箱或微信发给我。"
         />

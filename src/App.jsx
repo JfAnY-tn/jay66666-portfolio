@@ -4,6 +4,7 @@ import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 
 import PortfolioSection from './components/sections/PortfolioSection';
+import MotionSection from './components/sections/MotionSection';
 
 import AboutSection from './components/sections/AboutSection';
 import TestimonialsSection from './components/sections/TestimonialsSection';
@@ -16,6 +17,7 @@ export default function App() {
       <LibraryProvider>
         <main className="film-body">
           <PortfolioSection />
+          <MotionSection />
           <ServicesSection />
           <AboutSection />
           <TestimonialsSection />

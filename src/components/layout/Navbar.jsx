@@ -8,7 +8,7 @@ import MobileMenu from './MobileMenu';
 import ThemeToggle from '../ui/ThemeToggle';
 import MusicToggle from '../ui/MusicToggle';
 
-const sectionIds = ['hero', 'portfolio', 'services', 'about', 'testimonials', 'contact'];
+const sectionIds = ['hero', 'portfolio', 'motion', 'services', 'about', 'testimonials', 'contact'];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -40,7 +40,7 @@ export default function Navbar() {
             <img src="/tan-ning.svg" width="60" height="38" alt="" /> {siteConfig.siteName}
           </button>
 
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-4 lg:gap-8">
             {siteConfig.navItems.map((item) => (
               <button
                 key={item.href}

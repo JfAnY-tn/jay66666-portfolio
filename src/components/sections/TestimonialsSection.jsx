@@ -23,7 +23,7 @@ export default function TestimonialsSection() {
     <section id="testimonials" aria-label="客户评价">
         <EditBackdrop section="testimonials" />
       <div className="mx-auto max-w-7xl px-6">
-        <SectionHeading number="04" english="VOICES" title="客户评价" />
+        <SectionHeading number="05" english="VOICES" title="客户评价" />
         <div className="quote-stage" aria-live="polite" onTouchStart={e => { start.current = e.touches[0]; }} onTouchEnd={swipe}>
           <TestimonialCard key={current} {...testimonials[current]} />
         </div>

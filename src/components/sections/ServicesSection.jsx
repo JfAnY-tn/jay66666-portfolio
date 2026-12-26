@@ -18,7 +18,7 @@ export default function ServicesSection() {
         <EditBackdrop section="services" />
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          number="02" english="SERVICES"
+          number="03" english="SERVICES"
           title="剪辑服务"
           subtitle="点击胶片中的画面，观看对应案例。"
         />

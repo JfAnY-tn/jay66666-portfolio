@@ -64,7 +64,7 @@ export default function AboutSection() {
         <EditBackdrop section="about" />
       <div className="mx-auto max-w-7xl px-6">
         <SectionHeading
-          number="03" english="ABOUT"
+          number="04" english="ABOUT"
           title="关于我"
           subtitle="从鉴宝短视频到读书会，再到品牌宣传片。点选任职经历，回看对应作品。"
         />
