@@ -12,7 +12,7 @@ const items = Motion.templates.map(t => {
   return {
     template: t, category, group, label: detail || label,
     search: [t.name, label, detail, t.keywords, TaijiKit.searchTerms(t)].join(' ').toLowerCase(),
-    cover: ({Wash:.135, Brush:.234, Book:.437, Switch:.38, Splash:.31})[t.kit] ?? .694
+    cover: ({FanCut:.272, MoonGate:.302, Wash:.135, Brush:.234, Book:.437, Switch:.38, Splash:.31})[t.kit] ?? .694
   };
 });
 const rank = id => featured.includes(id) ? featured.indexOf(id) : featured.length;
