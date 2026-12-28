@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Motion } from './generated/runtime';
 
+function paramsFor(t) {
+  const p = Motion.defaultParams(t);
+  if (t.reel && t.reel !== 'cover') p.ratio = '9:16';
+  return p;
+}
+
 function Playback({template, previous, next, single}) {
   const [playing, setPlaying] = useState(true);
   const canvas = useRef(null);
@@ -10,7 +16,7 @@ function Playback({template, previous, next, single}) {
   const duration = template.seconds;
 
   useEffect(() => {
-    const params = Motion.defaultParams(template);
+    const params = paramsFor(template);
     let raf, last;
     const paint = () => {
       Motion.render(canvas.current, template, params, position.current / duration);
@@ -41,7 +47,9 @@ function Playback({template, previous, next, single}) {
   return (
     <>
       <button className="motion-screen" onClick={toggle} aria-label={playing ? '暂停画面' : '播放画面'}>
-        <canvas width="1280" height="720" ref={canvas} aria-hidden="true" />
+        <canvas width={template.reel === 'cover' ? 960 : template.reel ? 720 : 1280}
+          height={template.reel ? 1280 : 720}
+          style={template.reel ? {height:'min(57dvh, 660px)', objectFit:'contain'} : undefined} ref={canvas} aria-hidden="true" />
       </button>
       <div className="motion-controls">
         {!single && <button aria-label="上一款" onClick={previous}>←</button>}
@@ -55,7 +63,7 @@ function Playback({template, previous, next, single}) {
           aria-label="播放进度" onChange={e => {
             position.current = e.target.valueAsNumber;
             setPlaying(false);
-            Motion.render(canvas.current, template, Motion.defaultParams(template), position.current / duration);
+            Motion.render(canvas.current, template, paramsFor(template), position.current / duration);
             elapsed.current.textContent = position.current.toFixed(1);
           }} />
         <span><span ref={elapsed}>0.0</span> / {duration}s</span>

@@ -1,23 +1,23 @@
 {
-  "version": "1.1.0",
+  "version": "1.4.0",
   "files": [
     {
       "platform": "win32-x64",
-      "name": "MotionKit-1.1.0-Windows-x64.zip",
-      "bytes": 193319117,
-      "sha256": "cc1e0a8efcc225d51f1f8ca42ee53d15193ebd9b6eb52e3eff93ba04f2da005e"
+      "name": "MotionKit-1.4.0-Windows-x64.zip",
+      "bytes": 193537932,
+      "sha256": "5b1a57c4c1350e1fae6ec3b72140e360fa38efe7900947bdf908bc81dc2fdb70"
     },
     {
       "platform": "darwin-arm64",
-      "name": "MotionKit-1.1.0-macOS-Apple-Silicon.zip",
-      "bytes": 145228410,
-      "sha256": "67f023fc7d683e567282b9fdb03f5f727ebe33c745568c5ad1c515bd4912749b"
+      "name": "MotionKit-1.4.0-macOS-Apple-Silicon.zip",
+      "bytes": 145447508,
+      "sha256": "416233f752e891c91f6e94dcdc1ea8200fc56e99baf28a20511da01a074bb281"
     },
     {
       "platform": "darwin-x64",
-      "name": "MotionKit-1.1.0-macOS-Intel.zip",
-      "bytes": 156288302,
-      "sha256": "176228677044d6548ffefe7beba19506171e8e69a2c843af2183f6495f4bc414"
+      "name": "MotionKit-1.4.0-macOS-Intel.zip",
+      "bytes": 156507400,
+      "sha256": "0ac72ed6363a73811f06d32d4d01daf40d9a4835b3c1f0a5c34197ff1c5fd84c"
     }
   ]
 }

@@ -38,7 +38,7 @@ export default function DesktopDownload() {
           <button className="mk-close" aria-label="关闭下载窗口" onClick={() => ref.current.close()}>×</button>
           <div className="mk-version">MOTIONKIT　/　V{release.version}　测试版</div>
           <h3 id="mk-title">下载帧集桌面版</h3>
-          <p>内置 102 款动效，支持透明 MOV、MP4 和 PNG 序列导出。v1.0.0 用户请手动升级一次，之后启动时可收到更新提醒。</p>
+          <p>内置 341 款动效，支持实拍对比、批量生成和字幕对时。导出透明 MOV 或 MP4 时可选音效，也支持 PNG 序列。</p>
           <div className="mk-systems">
             {release.files.map(({platform,name,bytes}) =>
               <a key={platform} href={base + '/' + name} download={name} rel="noreferrer">
@@ -48,7 +48,7 @@ export default function DesktopDownload() {
                 <DownloadIcon/>
               </a>)}
           </div>
-          <p>Windows 请完整解压后打开 MotionKit.exe。Mac 可在「关于本机」查看芯片，解压后将 MotionKit.app 拖到「应用程序」。</p>
+          <p>升级前请退出帧集，保留原资料库。Windows 请完整解压后打开 MotionKit.exe。Mac 可在「关于本机」查看芯片，解压后将 MotionKit.app 拖到「应用程序」。</p>
           <p className="mk-note">Windows 版未做发布者签名。Mac 版未经真机验证，尚无 Apple 开发者签名和公证，系统可能阻止打开。</p>
           <a className="mk-release" href={releasePage + '/tag/v' + release.version} target="_blank" rel="noreferrer">在 GitHub 查看版本说明与校验值 ↗</a>
         </div>

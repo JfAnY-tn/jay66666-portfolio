@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { Motion, TaijiKit } from './generated/runtime';
+import { Motion, TaijiKit, Reels } from './generated/runtime';
 import Player from './Player';
 
 const pageSize = 8;
 const featured = ['tcOpening', 'atom', 'print', 'focus', 'vector', 'trend', 'pin', 'map'];
+const subgroups = { ...Motion.shelfTitles, taiji: TaijiKit.groups, reels: Reels.groups };
 const items = Motion.templates.map(t => {
   const category = TaijiKit.isTaiji(t) ? 'taiji' : t.cat;
   const label = Motion.categories[category][0];
-  const group = TaijiKit.groupOf(t);
-  const detail = TaijiKit.groupName(t);
+  const group = category === 'taiji' ? TaijiKit.groupOf(t) : t.reel || t.section;
+  const detail = subgroups[category]?.[group];
   return {
     template: t, category, group, label: detail || label,
     search: [t.name, label, detail, t.keywords, TaijiKit.searchTerms(t)].join(' ').toLowerCase(),
@@ -31,15 +32,18 @@ function Filters({title, options, source, field, value, change, all}) {
   );
 }
 
-function Clip({item, open, blocked}) {
+function Clip({item, open, blocked, tall}) {
   const canvas = useRef(null);
   const [hover, setHover] = useState(false);
   const t = item.template;
   const play = hover && !blocked;
+  const portrait = Boolean(t.reel);
+  const width = t.reel === 'cover' ? 480 : portrait ? 360 : 640;
 
   useEffect(() => {
     const target = canvas.current;
     const params = Motion.defaultParams(t);
+    if (t.reel && t.reel !== 'cover') params.ratio = '9:16';
     let raf, start, last = -100;
     const draw = position => Motion.render(target, t, params, position);
     const tick = now => {
@@ -68,8 +72,8 @@ function Clip({item, open, blocked}) {
       }}
       onPointerLeave={() => setHover(false)}
       onClick={() => {setHover(false); open();}}>
-      <span className="motion-poster" style={{backgroundColor:t.bg}}>
-        <canvas ref={canvas} width="640" height="360" aria-hidden="true"/>
+      <span className="motion-poster" style={{backgroundColor: portrait ? '#141414' : t.bg, aspectRatio: tall ? '3 / 4' : undefined}}>
+        <canvas ref={canvas} width={width} height={portrait ? 640 : 360} style={{height:'100%', objectFit:'contain'}} aria-hidden="true"/>
         <span className="motion-duration">
           <svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true"><path d="M1 0v10l8-5z"/></svg>
           0:{String(t.seconds).padStart(2,'0')}
@@ -113,13 +117,13 @@ export default function Gallery({query, clearQuery}) {
     <div className="motion-gallery">
       <Filters title="动效分类" field="category" options={categories} source={matches} all="全部"
         value={category} change={key => {setCategory(key); setGroup(null); setPage(0);}} />
-      {category === 'taiji' &&
-        <Filters title="太极子分类" field="group" options={Object.entries(TaijiKit.groups)} source={subset}
-          all="全部太极" value={group} change={key => {setGroup(key); setPage(0);}} />}
+      {subgroups[category] &&
+        <Filters title={Motion.categories[category][0] + '子分类'} field="group" options={Object.entries(subgroups[category])} source={subset}
+          all="全部子类" value={group} change={key => {setGroup(key); setPage(0);}} />}
       {results.length ? <>
         <div className="motion-grid">
           {results.slice(offset, offset + pageSize).map((item, i) =>
-            <Clip key={item.template.id} item={item} blocked={index !== null} open={() => setIndex(offset + i)} />)}
+            <Clip key={item.template.id} item={item} tall={category === 'reels'} blocked={index !== null} open={() => setIndex(offset + i)} />)}
         </div>
         <div className="motion-bottom">
           <span role="status">{offset + 1} – {Math.min(offset + pageSize, results.length)}　/　{results.length} 款</span>
