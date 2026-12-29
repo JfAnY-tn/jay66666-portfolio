@@ -2,11 +2,39 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import { filmPath, filmSize, partPath, partSize } from './media/film.js';
 
 const BILIBILI_HEADERS = {
   'Referer': 'https://www.bilibili.com/',
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
+
+// Vercel and local preview serve the original MP4. Cloudflare Pages serves
+// the same bytes from smaller assets through functions/videos/[[path]].js.
+function motionFilm() {
+  const source = '/media/motionkit-v3.mp4';
+  return {
+    name: 'motionkit-film',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === filmPath) req.url = source;
+        next();
+      });
+    },
+    generateBundle() {
+      const data = fs.readFileSync(path.resolve(__dirname, '.' + source));
+      if (data.length !== filmSize) this.error('Unexpected MotionKit film size');
+      if (!process.env.CF_PAGES) {
+        this.emitFile({ type: 'asset', fileName: filmPath.slice(1), source: data });
+        return;
+      }
+      for (let start = 0; start < filmSize; start += partSize) {
+        this.emitFile({ type: 'asset', fileName: partPath(start / partSize).slice(1),
+          source: data.subarray(start, start + partSize) });
+      }
+    },
+  };
+}
 
 function videoProxyPlugin() {
   return {
@@ -122,7 +150,7 @@ function videoProxyPlugin() {
 const isLocalDev = !process.env.CF_PAGES;
 
 export default defineConfig({
-  plugins: [react(), ...(isLocalDev ? [videoProxyPlugin()] : [])],
+  plugins: [react(), motionFilm(), ...(isLocalDev ? [videoProxyPlugin()] : [])],
   server: {
     proxy: {
       '/api/bilibili': {

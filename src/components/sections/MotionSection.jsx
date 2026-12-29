@@ -3,6 +3,7 @@ import { useInView } from 'react-intersection-observer';
 import SectionHeading from '../ui/SectionHeading';
 import './MotionSection.css';
 import DesktopDownload from './DesktopDownload';
+import MotionFilm from './MotionFilm';
 
 export default function MotionSection() {
   const {ref, inView} = useInView({ triggerOnce: true, rootMargin: '480px' });
@@ -43,6 +44,7 @@ export default function MotionSection() {
             <DesktopDownload />
           </div>
         </div>
+        <MotionFilm />
         {Gallery ? <Gallery query={query} clearQuery={() => setQuery('')} /> :
           <div className="motion-loading" role="status">
             {failed ? <button onClick={() => location.reload()}>加载失败，点击刷新</button> : '正在加载动效…'}
