@@ -3,7 +3,7 @@ import { Motion, TaijiKit, Reels } from './generated/runtime';
 import Player from './Player';
 
 const pageSize = 8;
-const featured = ['tcOpening', 'atom', 'print', 'focus', 'vector', 'trend', 'pin', 'map'];
+const featured = ['tcOpening', 'artField', 'print', 'artGlobe', 'vector', 'trend', 'pin', 'map'];
 const subgroups = { ...Motion.shelfTitles, taiji: TaijiKit.groups, reels: Reels.groups };
 const items = Motion.templates.map(t => {
   const category = TaijiKit.isTaiji(t) ? 'taiji' : t.cat;
@@ -76,7 +76,7 @@ function Clip({item, open, blocked, tall}) {
         <canvas ref={canvas} width={width} height={portrait ? 640 : 360} style={{height:'100%', objectFit:'contain'}} aria-hidden="true"/>
         <span className="motion-duration">
           <svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true"><path d="M1 0v10l8-5z"/></svg>
-          0:{String(t.seconds).padStart(2,'0')}
+          0:{t.seconds < 10 ? '0' : ''}{t.seconds}
         </span>
       </span>
       <span className="motion-caption">

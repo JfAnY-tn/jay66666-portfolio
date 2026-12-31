@@ -38,7 +38,7 @@ export default function DesktopDownload() {
           <button className="mk-close" aria-label="关闭下载窗口" onClick={() => ref.current.close()}>×</button>
           <div className="mk-version">MOTIONKIT　/　V{release.version}　测试版</div>
           <h3 id="mk-title">下载帧集桌面版</h3>
-          <p>内置 341 款动效，支持实拍对比、批量生成和字幕对时。导出透明 MOV 或 MP4 时可选音效，也支持 PNG 序列。</p>
+          <p>内置 350 款动效。粘贴文案挑选包装，导入 SRT 点亮重点词，或用智能拉片导出分镜和 EDL 标记。支持批量导出透明 MOV、MP4 和 PNG 序列。</p>
           <div className="mk-systems">
             {release.files.map(({platform,name,bytes}) =>
               <a key={platform} href={base + '/' + name} download={name} rel="noreferrer">
